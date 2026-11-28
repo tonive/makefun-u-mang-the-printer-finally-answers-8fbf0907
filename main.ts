@@ -9,6 +9,11 @@ try {
     throw new Error('Set MAKEFUN_OUTPUT_DIR to the output directory.');
   }
 
+  // Count Unicode characters, since the limit is not measured in bytes.
+  if (!entry.trim() || [...entry].length > 240 || /[\r\n\u0085\u2028\u2029\uFEFF]/u.test(entry)) {
+    throw new Error('The entry must be one non-blank line of up to 240 characters without a BOM.');
+  }
+
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'entry.txt'), entry, 'utf8');
 } catch (error) {
