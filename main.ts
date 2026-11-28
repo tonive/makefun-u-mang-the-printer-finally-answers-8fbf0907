@@ -9,9 +9,18 @@ try {
     throw new Error('Set MAKEFUN_OUTPUT_DIR to the output directory.');
   }
 
-  // Count Unicode characters, since the limit is not measured in bytes.
-  if (!entry.trim() || [...entry].length > 240 || /[\r\n\u0085\u2028\u2029\uFEFF]/u.test(entry)) {
-    throw new Error('The entry must be one non-blank line of up to 240 characters without a BOM.');
+  // UTF-8 encoding would silently replace an unpaired surrogate with U+FFFD.
+  if (!entry.isWellFormed()) {
+    throw new Error('The entry contains an unpaired Unicode surrogate.');
+  }
+
+  if (!entry.trim() || /[\r\n\u0085\u2028\u2029\uFEFF]/u.test(entry)) {
+    throw new Error('The entry must be one non-blank line without a BOM.');
+  }
+
+  const characterCount = [...entry].length;
+  if (characterCount > 240) {
+    throw new Error(`The entry has ${characterCount} characters. The maximum is 240.`);
   }
 
   mkdirSync(outputDir, { recursive: true });
